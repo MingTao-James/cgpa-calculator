@@ -1,4 +1,4 @@
-import { getUniversityConfig } from './universities.js?v=1';
+import { getUniversityConfig } from './universities.js?v=2';
 import {
   calculateAllSemCgpa,
   calculateExpectedMarks,
@@ -28,12 +28,13 @@ const SESSION_DWELL_KEY = 'cgpa_session_dwell_sec';
 const SESSION_MILESTONES_KEY = 'cgpa_session_milestones';
 const SESSION_APP_LAUNCHED_KEY = 'cgpa_app_launched';
 const SESSION_SHORTCUT_TRACKED_KEY = 'cgpa_shortcut_tracked';
-const VALID_UNIVERSITIES = Object.freeze(['vit', 'anna', 'ktu', 'srm', 'vtu']);
+const VALID_UNIVERSITIES = Object.freeze(['vit', 'anna', 'ktu', 'srm', 'vtu', 'manipal']);
 const COLLEGE_PAGE_PATHS = Object.freeze({
   anna: '/college/anna-university.html',
   ktu: '/college/ktu.html',
   srm: '/college/srm.html',
   vtu: '/college/vtu.html',
+  manipal: '/college/manipal.html',
 });
 const VIT_TOOL_PATHS = Object.freeze({
   sc: '/',
@@ -41,7 +42,7 @@ const VIT_TOOL_PATHS = Object.freeze({
   ec: '/expected-marks/',
   fc: '/all-semester-cgpa/',
 });
-const COLLEGE_DISCUSSION_TERMS = Object.freeze({ anna: '6', ktu: '7', srm: '8', vtu: '38' });
+const COLLEGE_DISCUSSION_TERMS = Object.freeze({ anna: '6', ktu: '7', srm: '8', vtu: '38', manipal: '10' });
 const DRAFT_KEY_PREFIX = 'cgpa_draft_';
 const LEGACY_THEME_KEYS = ['ui_theme', 'theme'];
 const LEGACY_TAB_MAP = Object.freeze({
@@ -1514,9 +1515,9 @@ function initApp() {
       : { res: strict, unfinished: [] };
   }
 
-  // KTU's percentage formula depends on the student's scheme, so none is shown there.
+  // KTU varies by scheme and the Manipal 2022 regulations give no percentage conversion.
   function percentageNote(percentage) {
-    return config.id === 'ktu' ? '' : ` · ~${percentage}%`;
+    return config.id === 'ktu' || config.id === 'manipal' ? '' : ` · ~${percentage}%`;
   }
 
   const ROUNDING_NOTE = ' · Rounded to 2 decimal places';
@@ -2347,7 +2348,7 @@ function initApp() {
       step: 'any',
       min: '0',
       max: '10',
-      placeholder: 'GPA (0–10)',
+      placeholder: config.id === 'manipal' ? 'GPA' : 'GPA (0–10)',
       'data-error': `sem-gpa-error-${num}`,
       'aria-invalid': 'false',
     });
@@ -2373,7 +2374,7 @@ function initApp() {
       step: 'any',
       min: '0',
       max: '39',
-      placeholder: 'Credits (0–39)',
+      placeholder: config.id === 'manipal' ? 'Credits' : 'Credits (0–39)',
       'data-error': `sem-credits-error-${num}`,
       'aria-invalid': 'false',
     });
