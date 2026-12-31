@@ -41,6 +41,12 @@ function isInRange(val, min, max) {
   return val !== null && !Number.isNaN(val) && val >= min && val <= max;
 }
 
+/** KTU B.Tech 2015, 2019 and 2024 use the two-decimal CGPA for percentage conversion. */
+export function calculateKtuPercentage(cgpa) {
+  const score = parseOptionalNumber(cgpa);
+  return isInRange(score, 0, 10) ? formatScore(roundToTwo(score) * 10) : null;
+}
+
 /**
  * Calculate semester GPA from course rows [{ grade, credits }].
  * @param {Array<{ grade: unknown, credits: unknown }>} rows

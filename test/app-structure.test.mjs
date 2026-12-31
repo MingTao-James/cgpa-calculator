@@ -9,6 +9,7 @@ import {
   resolveCalculatorHref,
   resolveTabId,
   resolveGiscusTheme,
+  percentageNote,
   getScoreBand,
   resolvePageUniversity,
   detectDisplayMode,
@@ -110,7 +111,7 @@ test('PWA manifests are valid JSON, reference existing icons, and use non-UTM pw
   }
 });
 
-test('serviceWorker.js uses cgpa-calculator-v43, precaches 32 existing assets including VIT multi-page routes, /contributors/, pico.min.css, ads-manager.js?v=28, ad-slot-collapse.js, analytics.js?v=29, app.js?v=37, promos.js?v=4, and color-tile-funnel.js?v=3, and uses SWR + normalized network-first', () => {
+test('serviceWorker.js uses cgpa-calculator-v44, precaches 32 existing assets including VIT multi-page routes, /contributors/, pico.min.css, ads-manager.js?v=28, ad-slot-collapse.js, analytics.js?v=29, app.js?v=38, promos.js?v=4, and color-tile-funnel.js?v=3, and uses SWR + normalized network-first', () => {
   assert.equal(repoFileExists('src/css/vendor/pico.min.css'), true, 'Missing src/css/vendor/pico.min.css on disk');
   assert.equal(repoFileExists('src/js/ads-manager.js'), true, 'Missing src/js/ads-manager.js on disk');
   assert.equal(repoFileExists('src/js/promos.js'), true, 'Missing src/js/promos.js on disk');
@@ -119,7 +120,7 @@ test('serviceWorker.js uses cgpa-calculator-v43, precaches 32 existing assets in
   assert.equal(repoFileExists('src/images/icons/icon-96x96.png'), true, 'Missing src/images/icons/icon-96x96.png on disk');
 
   const swSource = readRepoFile('serviceWorker.js');
-  assert.match(swSource, /const CACHE_NAME = 'cgpa-calculator-v43'/);
+  assert.match(swSource, /const CACHE_NAME = 'cgpa-calculator-v44'/);
   assert.match(swSource, /caches\.delete/);
   assert.match(swSource, /event\.request\.method !== 'GET'/);
   assert.match(swSource, /requestUrl\.pathname\.startsWith\('\/src\/'\)/);
@@ -134,7 +135,7 @@ test('serviceWorker.js uses cgpa-calculator-v43, precaches 32 existing assets in
   assert.equal(urls.length, 32);
   assert.equal(urls.includes('/src/css/vendor/pico.min.css'), true);
   assert.equal(urls.includes('/src/css/app.css?v=31'), true);
-  assert.equal(urls.includes('/src/js/app.js?v=37'), true);
+  assert.equal(urls.includes('/src/js/app.js?v=38'), true);
   assert.equal(urls.includes('/src/js/analytics.js?v=29'), true);
   assert.equal(urls.includes('/src/js/ads-manager.js?v=28'), true);
   assert.equal(urls.includes('/src/js/ad-slot-collapse.js'), true);
@@ -1040,12 +1041,19 @@ test('every university is wired into the target page, sitemaps, offline cache an
   }
 });
 
-test('college pages offer Target CGPA for their own university, outside the tablist', () => {
+test('college mode tabs control their panels and Target CGPA stays outside the tablist', () => {
   for (const [file, uni] of [['anna-university', 'anna'], ['ktu', 'ktu'], ['srm', 'srm'], ['vtu', 'vtu'], ['manipal', 'manipal']]) {
     const html = readRepoFile(`college/${file}.html`);
     assert.ok(html.includes(`data-tab="target" href="${resolveCalculatorHref(uni, 'target')}"`), file);
     const tablist = html.match(/<div class="mode-tablist" role="tablist"[\s\S]*?<\/div>/)[0];
-    assert.equal((tablist.match(/role="tab"/g) || []).length, 3);
+    const tabs = tablist.match(/<button\b[^>]*role="tab"[^>]*>/g) || [];
+    assert.equal(tabs.length, 3, file);
+    for (const tab of tabs) {
+      const mode = tab.match(/data-tab="(\w+)"/)?.[1];
+      assert.ok(mode && tab.includes(`aria-controls="${mode}"`), `${file}: tab must control its ${mode} panel`);
+      const panel = html.match(new RegExp(`<section\\b[^>]*id="${mode}"[^>]*>`))?.[0];
+      assert.ok(panel?.includes('role="tabpanel"'), `${file}: missing ${mode} tabpanel`);
+    }
     assert.doesNotMatch(tablist, /<a /);
   }
 });
@@ -1083,9 +1091,9 @@ test('Expected Marks CAT scale is wired from the select to the math, drafts and 
 });
 
 test('math.js is versioned everywhere, so cached pages never mix old math with new code', () => {
-  assert.match(readRepoFile('src/js/app.js'), /from '\.\/math\.js\?v=1'/);
-  assert.match(readRepoFile('serviceWorker.js'), /'\/src\/js\/math\.js\?v=1'/);
-  assert.match(readRepoFile('expected-marks/index.html'), /modulepreload" href="\/src\/js\/math\.js\?v=1"/);
+  assert.match(readRepoFile('src/js/app.js'), /from '\.\/math\.js\?v=2'/);
+  assert.match(readRepoFile('serviceWorker.js'), /'\/src\/js\/math\.js\?v=2'/);
+  assert.match(readRepoFile('expected-marks/index.html'), /modulepreload" href="\/src\/js\/math\.js\?v=2"/);
 });
 
 test('resolveGiscusTheme maps light, dark, and system theme modes', () => {
@@ -1268,12 +1276,12 @@ test('all 8 calculator pages (5 VIT routes + 3 college pages) match DOM contract
     assert.match(html, /Space\+Grotesk/);
     assert.match(html, /\/src\/css\/vendor\/pico\.min\.css/);
     assert.match(html, /\/src\/css\/app\.css\?v=31/);
-    assert.match(html, /<link rel="modulepreload" href="\/src\/js\/app\.js\?v=37">/);
+    assert.match(html, /<link rel="modulepreload" href="\/src\/js\/app\.js\?v=38">/);
     assert.match(html, /<link rel="modulepreload" href="\/src\/js\/promos\.js\?v=4">/);
     assert.match(html, /<link rel="modulepreload" href="\/src\/js\/color-tile-funnel\.js\?v=3">/);
     assert.match(html, /<script src="\/src\/js\/analytics\.js\?v=29" defer fetchpriority="low"><\/script>/);
-    assert.match(html, /<script type="module" src="\/src\/js\/app\.js\?v=37" fetchpriority="high"><\/script>/);
-    assert.ok((html.match(/app_version:\s*'v43'/g) || []).length >= 2, `${page.file} must set inline app_version: 'v43'`);
+    assert.match(html, /<script type="module" src="\/src\/js\/app\.js\?v=38" fetchpriority="high"><\/script>/);
+    assert.ok((html.match(/app_version:\s*'v44'/g) || []).length >= 2, `${page.file} must set inline app_version: 'v44'`);
     assert.match(html, /ga-disable-G-65WDQ61WWG/);
     assert.match(html, /navigator\.webdriver === true/);
     assert.match(html, /agent_bypass/);
@@ -1467,13 +1475,13 @@ test('VIT /legacy/ Classic UI snapshot exists, uses manual AdSense slots (no Aut
   assert.match(sitemapHtml, /<body data-page="sitemap" data-university="all">/);
   assert.match(sitemapHtml, /ga-disable-G-65WDQ61WWG/);
   assert.match(sitemapHtml, /var cg = 'sitemap'/);
-  assert.ok((sitemapHtml.match(/app_version:\s*'v43'/g) || []).length >= 2, 'sitemap.html must set app_version: v43');
+  assert.ok((sitemapHtml.match(/app_version:\s*'v44'/g) || []).length >= 2, 'sitemap.html must set app_version: v44');
   assert.match(sitemapHtml, /navigator\.webdriver === true/);
   assert.match(sitemapHtml, /agent_bypass/);
   assert.match(sitemapHtml, /rc_analytics_optout=1/);
   assert.match(sitemapHtml, /\/src\/css\/app\.css\?v=31/);
   assert.match(sitemapHtml, /\/src\/js\/analytics\.js\?v=29/);
-  assert.match(sitemapHtml, /\/src\/js\/app\.js\?v=37/);
+  assert.match(sitemapHtml, /\/src\/js\/app\.js\?v=38/);
   assert.match(sitemapHtml, /href="\/contributors\/"/);
   assert.match(
     sitemapHtml,
@@ -1496,7 +1504,7 @@ test('VIT /legacy/ Classic UI snapshot exists, uses manual AdSense slots (no Aut
   assert.match(legacyHtml, /ga-disable-G-65WDQ61WWG/);
   assert.match(legacyHtml, /var cg = 'vit_legacy'/);
   assert.match(legacyHtml, /app_surface:\s*'legacy'/);
-  assert.ok((legacyHtml.match(/app_version:\s*'v43'/g) || []).length >= 2, 'legacy/index.html must set app_version: v43');
+  assert.ok((legacyHtml.match(/app_version:\s*'v44'/g) || []).length >= 2, 'legacy/index.html must set app_version: v44');
   assert.match(legacyHtml, /navigator\.webdriver === true/);
   assert.match(legacyHtml, /agent_bypass/);
   assert.match(legacyHtml, /rc_analytics_optout=1/);
@@ -1680,8 +1688,8 @@ test('inline <head> GA4 bootstrap sets PWA surface params before gtag config, st
   assert.equal(dl[setIdx][1].is_pwa, true);
   assert.equal(dl[setIdx][1].launch_source, 'homescreen');
   assert.equal(dl[setIdx][1].app_surface, 'app');
-  assert.equal(dl[setIdx][1].app_version, 'v43');
-  assert.equal(pwaRun.win.__cgpaAnalyticsCtx.app_version, 'v43');
+  assert.equal(dl[setIdx][1].app_version, 'v44');
+  assert.equal(pwaRun.win.__cgpaAnalyticsCtx.app_version, 'v44');
 
   // 2. index.html suppresses gtag.js injection on webdriver, localhost, ?agent_bypass, and rc_analytics_optout=1 (even with ?ga_debug=1)
   const botRun = runInlineScript(indexGaScript, { webdriver: true });
@@ -1855,9 +1863,9 @@ test('CONTRIBUTING.md, README.md, AGENTS.md, CLAUDE.md, /contributors/ page, and
   assert.match(contributorsHtml, /<body data-page="contributors" data-university="all">/);
   assert.match(contributorsHtml, /<link rel="canonical" href="https:\/\/cgpa-calculator\.rajchandra\.me\/contributors\/">/);
   assert.match(contributorsHtml, /var cg = 'contributors'/);
-  assert.ok((contributorsHtml.match(/app_version:\s*'v43'/g) || []).length >= 2);
+  assert.ok((contributorsHtml.match(/app_version:\s*'v44'/g) || []).length >= 2);
   assert.match(contributorsHtml, /\/src\/css\/app\.css\?v=31/);
-  assert.match(contributorsHtml, /\/src\/js\/app\.js\?v=37/);
+  assert.match(contributorsHtml, /\/src\/js\/app\.js\?v=38/);
   assert.match(contributorsHtml, /\/src\/js\/analytics\.js\?v=29/);
   assert.match(contributorsHtml, /@xeyynon/);
   assert.match(contributorsHtml, /@Saad07Khan/);
@@ -1892,11 +1900,43 @@ test('CONTRIBUTING.md, README.md, AGENTS.md, CLAUDE.md, /contributors/ page, and
   assert.match(prTemplate, /CACHE_NAME/);
 });
 
+test('Manipal does not display a percentage for semester or cumulative scores', () => {
+  assert.equal(percentageNote('manipal', { gpa: 7.4, percentage: '74.00' }), '');
+  assert.equal(percentageNote('manipal', { cgpa: 8.2, percentage: '82.00' }), '');
+});
+
+test('KTU labels only cumulative results and keeps approximations for other universities', () => {
+  const semester = { gpa: 8.82, percentage: '88.23' };
+  const cumulative = { cgpa: 8.82, percentage: '88.23' };
+  assert.equal(percentageNote('ktu', semester), '');
+  assert.equal(percentageNote('ktu', cumulative), ' · 88.20% (KTU B.Tech 2015, 2019 and 2024 schemes)');
+  assert.match(percentageNote('ktu', { cgpa: 0 }), /0\.00%/);
+  for (const uni of ['vit', 'anna', 'srm', 'vtu']) {
+    assert.equal(percentageNote(uni, semester), ' · ~88.23%');
+    assert.equal(percentageNote(uni, cumulative), ' · ~88.23%');
+  }
+});
+
+test('KTU conversion FAQ links each B.Tech scheme to the applicable university order or regulation', () => {
+  const html = readRepoFile('college/ktu.html');
+  const answer = html.match(/<summary>How do I convert KTU CGPA to percentage\?<\/summary>\s*<p>(.*?)<\/p>/)[1];
+  assert.match(answer, /CGPA × 10/);
+  assert.doesNotMatch(answer, /3\.75|approximation/);
+  const links = Array.from(answer.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g));
+  for (const [url, clause] of [
+    ['https://blog.civilianz.com/wp-content/uploads/2023/11/KTU-cgpa-to-percentage-1.pdf#page=1', '1867/2023/KTU'],
+    ['https://www.ee.cet.ac.in/downloads/ktuDocs/1584-2023-KTU_R.6.21%20CGPA%20to%20Percentage%20Conversion.pdf#page=1', '1584/2023/KTU'],
+    ['https://stthomaskannur.ac.in/stm2/B.TechRegulations_2024.pdf#page=42', 'R9.5'],
+  ]) {
+    assert.ok(links.some(([, href, label]) => href === url && label.includes(clause)), clause);
+  }
+});
+
 test('src/js/app.js states the 2-decimal rounding rule in Semester GPA, Quick CGPA, and All-Sem CGPA result metadata', () => {
   const appSource = readRepoFile('src/js/app.js');
   assert.match(appSource, /const ROUNDING_NOTE = ' · Rounded to 2 decimal places';/);
-  assert.match(appSource, /\$\{res\.courseCount\} \$\{courseWord\} · \$\{res\.totalCredits\} credits\$\{percentageNote\(res\.percentage\)\}\$\{ROUNDING_NOTE\}\$\{unfinishedNote\(unfinished\)\}/);
-  assert.match(appSource, /\$\{res\.totalCredits\} total credits\$\{percentageNote\(res\.percentage\)\}\$\{ROUNDING_NOTE\}/);
-  assert.match(appSource, /\$\{res\.semesterCount\} \$\{semWord\} · \$\{res\.totalCredits\} credits\$\{percentageNote\(res\.percentage\)\}\$\{ROUNDING_NOTE\}\$\{unfinishedNote\(unfinished\)\}/);
+  assert.match(appSource, /\$\{res\.courseCount\} \$\{courseWord\} · \$\{res\.totalCredits\} credits\$\{percentageNote\(config\.id, res\)\}\$\{ROUNDING_NOTE\}\$\{unfinishedNote\(unfinished\)\}/);
+  assert.match(appSource, /\$\{res\.totalCredits\} total credits\$\{percentageNote\(config\.id, res\)\}\$\{ROUNDING_NOTE\}/);
+  assert.match(appSource, /\$\{res\.semesterCount\} \$\{semWord\} · \$\{res\.totalCredits\} credits\$\{percentageNote\(config\.id, res\)\}\$\{ROUNDING_NOTE\}\$\{unfinishedNote\(unfinished\)\}/);
 });
 

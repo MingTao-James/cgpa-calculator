@@ -7,12 +7,13 @@ import {
   formatScore,
   parseOptionalNumber,
   calculateGpa,
+  calculateKtuPercentage,
   calculateQuickCgpa,
   calculateRequiredFat,
   calculateExpectedMarks,
   calculateAllSemCgpa,
   calculateTargetCgpa,
-} from '../src/js/math.js?v=1';
+} from '../src/js/math.js?v=2';
 
 test('UNIVERSITIES config matches exact grade scales and credits', () => {
   assert.deepEqual(Object.keys(UNIVERSITIES), ['vit', 'anna', 'ktu', 'srm', 'vtu', 'manipal']);
@@ -226,6 +227,21 @@ test('calculateGpa computes weighted GPA across VIT, KTU, Anna, SRM and validate
     ok: false,
     error: 'Enter at least one course with grade and credits.',
   });
+});
+
+test('KTU B.Tech conversion uses the two-decimal CGPA for the 2015, 2019 and 2024 schemes', () => {
+  const quick = calculateQuickCgpa({ prevCredits: 84, prevCgpa: 8.75, semCredits: 22, semGpa: 9.1 });
+  const all = calculateAllSemCgpa([{ gpa: 8, credits: 2 }, { gpa: 9, credits: 1 }]);
+  assert.equal(quick.percentage, '88.23');
+  assert.equal(calculateKtuPercentage(quick.cgpa), '88.20');
+  assert.equal(calculateKtuPercentage(all.cgpa), '83.30');
+  assert.equal(calculateKtuPercentage(8.95), '89.50');
+  assert.equal(calculateKtuPercentage(8.575), '85.80');
+  assert.equal(calculateKtuPercentage(0), '0.00');
+  assert.equal(calculateKtuPercentage(10), '100.00');
+  for (const invalid of [undefined, null, '', -1, 10.01, NaN, Infinity]) {
+    assert.equal(calculateKtuPercentage(invalid), null);
+  }
 });
 
 test('calculateQuickCgpa validates bounds, zero sum, and computes weighted CGPA', () => {

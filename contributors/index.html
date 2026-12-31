@@ -83,7 +83,7 @@
       var uni = 'all';
       var cg = 'contributors';
       var suppressed = isWebdriver || isAgentOptOut || (!isProd && !debug);
-      window.__cgpaAnalyticsCtx = { app_surface: 'app', display_mode: dm, is_pwa: isPwa, launch_source: ls, shortcut_slug: slug, university: uni, ui_version: 'v2', content_group: cg, app_version: 'v43', suppressed: suppressed };
+      window.__cgpaAnalyticsCtx = { app_surface: 'app', display_mode: dm, is_pwa: isPwa, launch_source: ls, shortcut_slug: slug, university: uni, ui_version: 'v2', content_group: cg, app_version: 'v44', suppressed: suppressed };
       if (suppressed) { window['ga-disable-G-65WDQ61WWG'] = true; return; }
       var s = document.createElement('script');
       s.async = true;
@@ -91,7 +91,7 @@
       s.src = 'https://www.googletagmanager.com/gtag/js?id=G-65WDQ61WWG';
       document.head.appendChild(s);
       gtag('js', new Date());
-      gtag('set', { app_surface: 'app', display_mode: dm, is_pwa: isPwa, launch_source: ls, university: uni, ui_version: 'v2', content_group: cg, app_version: 'v43' });
+      gtag('set', { app_surface: 'app', display_mode: dm, is_pwa: isPwa, launch_source: ls, university: uni, ui_version: 'v2', content_group: cg, app_version: 'v44' });
       gtag('set', 'user_properties', { university: uni, ui_version: 'v2', display_mode: dm, launch_mode: dm, is_pwa: isPwa, app_surface: 'app' });
       var cfg = { content_group: cg };
       if (debug) { cfg.debug_mode = true; cfg.traffic_type = 'internal'; }
@@ -132,8 +132,8 @@
 
   <link rel="stylesheet" href="/src/css/vendor/pico.min.css">
   <link rel="stylesheet" href="/src/css/app.css?v=31">
-  <link rel="modulepreload" href="/src/js/app.js?v=37">
-  <link rel="modulepreload" href="/src/js/math.js?v=1">
+  <link rel="modulepreload" href="/src/js/app.js?v=38">
+  <link rel="modulepreload" href="/src/js/math.js?v=2">
   <link rel="modulepreload" href="/src/js/universities.js?v=2">
 </head>
 <body data-page="contributors" data-university="all">
@@ -185,6 +185,32 @@
       </div>
 
       <ul class="contributor-grid" aria-label="Merged open-source contributors">
+        <li class="contributor-card">
+          <div class="contributor-card-top">
+            <div class="contributor-identity">
+              <a class="contributor-handle" href="https://github.com/an-shi" data-contribute-action="contributor_profile" target="_blank" rel="noopener noreferrer">@an-shi</a>
+              <span class="contributor-name">Contributor</span>
+            </div>
+            <div class="contributor-prs">
+              <a class="contributor-pr-pill" href="https://github.com/rajchandra3/cgpa-calculator/pull/40" data-contribute-action="contributor_pr" target="_blank" rel="noopener noreferrer">PR #40 &#8599;</a>
+            </div>
+          </div>
+          <p class="contributor-impact">Added KTU B.Tech percentage conversion (<code>CGPA &times; 10</code> from the displayed two-decimal CGPA) across Quick CGPA and All-Sem CGPA for the 2015, 2019, and 2024 schemes (<code>calculateKtuPercentage</code>), citing <code>U.O. 1867/2023/KTU</code>, <code>U.O. 1584/2023/KTU</code>, and 2024 R9.4/R9.5 with FAQ and JSON-LD parity.</p>
+        </li>
+
+        <li class="contributor-card">
+          <div class="contributor-card-top">
+            <div class="contributor-identity">
+              <a class="contributor-handle" href="https://github.com/BillKindCode" data-contribute-action="contributor_profile" target="_blank" rel="noopener noreferrer">@BillKindCode</a>
+              <span class="contributor-name">Contributor</span>
+            </div>
+            <div class="contributor-prs">
+              <a class="contributor-pr-pill" href="https://github.com/rajchandra3/cgpa-calculator/pull/41" data-contribute-action="contributor_pr" target="_blank" rel="noopener noreferrer">PR #41 &#8599;</a>
+            </div>
+          </div>
+          <p class="contributor-impact">Linked all 12 college calculator mode tabs across Anna University, KTU, SRMIST, and VTU to their <code>role="tabpanel"</code> sections via <code>aria-controls</code> for better screen-reader navigation, with structural regression tests.</p>
+        </li>
+
         <li class="contributor-card">
           <div class="contributor-card-top">
             <div class="contributor-identity">
@@ -290,6 +316,6 @@ node --test --experimental-test-coverage test/*.test.mjs</code></pre>
   </footer>
 
   <script src="/src/js/analytics.js?v=29" defer fetchpriority="low"></script>
-  <script type="module" src="/src/js/app.js?v=37" fetchpriority="high"></script>
+  <script type="module" src="/src/js/app.js?v=38" fetchpriority="high"></script>
 </body>
 </html>
